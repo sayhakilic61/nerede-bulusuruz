@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Depremde telefonlar susarsa ailen nerede buluşur, çocuğu kim alır, köprü kapanırsa kim açıkta kalır? Planı kurar, dener, cep kartını yazar.">
+<title>Nerede Buluşuruz?</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header><div class="in">
+  <h1>Nerede buluşuruz?</h1>
+  <p>Deprem oldu, telefonlar sustu, herkes başka yerde. Bu araç kimin kimi alacağını ve nerede buluşacağınızı yazar; sonra köprüyü kapatır, birini eksiltir ve planın nerede koptuğunu gösterir.</p>
+</div></header>
+<main>
+  <section class="stage" aria-labelledby="verdict">
+    <div class="say">
+      <p id="sample" class="note">Bu aile uydurmadır. <button type="button" class="link" id="blank">Kendi aileni gir</button></p>
+      <h2 id="verdict" aria-live="polite"></h2>
+      <p id="verdict-p"></p>
+      <fieldset><legend>Deprem ne zaman oldu?</legend><div class="seg" id="slots"></div></fieldset>
+      <fieldset><legend>Ne ters gitti?</legend>
+        <label class="ck" id="l-closed"><input type="checkbox" id="closed"> Köprü kapalı</label>
+        <label class="ck"><input type="checkbox" id="bad"> <span id="bad-t"></span></label>
+        <label for="missing" class="sel">Gelemeyen <select id="missing"></select></label>
+        <label for="missing2" class="sel" id="l-missing2">Bir kişi daha <select id="missing2"></select></label>
+      </fieldset>
+    </div>
+    <div class="view">
+      <div id="plate"><svg id="map" role="img" aria-labelledby="map-t"><title id="map-t">Ailenin yürüyüşü</title></svg></div>
+      <div class="time"><button type="button" id="play">Oynat</button><label for="t" class="hid">Sarsıntıdan bu yana geçen süre</label><input type="range" id="t" min="0" max="100" step="1"><output id="clock" for="t"></output></div>
+      <div class="acts small"><button type="button" id="edit" aria-pressed="false">Yerleri taşı</button><label for="scale">Harita genişliği <select id="scale"></select></label><button type="button" class="undo" disabled>Geri al</button></div>
+      <p id="edit-tip" class="soft" hidden>Yerleri, köprüyü ve suyu sürükle. Klavyede Tab ile seç, ok tuşlarıyla taşı.</p>
+    </div>
+    <ul id="now" aria-label="Seçilen anda herkes nerede"></ul>
+  </section>
+
+  <section aria-labelledby="h-gaps"><h2 id="h-gaps">Planın koptuğu yerler</h2><p id="tried" class="soft"></p><ul id="gaps"></ul><div id="fix" class="fix" hidden><p id="fix-t"></p><button type="button" id="fix-b">Komşu ekle ve yeniden dene</button></div>
+    <div id="strong" hidden><h3>Kaç kişi gelemezse plan çöker?</h3><p class="soft">Her hücre, o kişi için gelen kalmaması için en az kaç yetişkinin eksilmesi gerektiğini söyler. Bütün birlikte eksilme ihtimalleri denendi; haftanın en zayıf zamanı yazıldı.</p><table><thead id="st-h"></thead><tbody id="st-b"></tbody></table></div></section>
+
+  <section aria-labelledby="h-cards" class="pr"><h2 id="h-cards">Cepte taşınacak kartlar</h2>
+    <p class="soft">Telefon biterse kâğıt kalır. Kart kaybolabilir: yer adlarına okulun tam adını değil “Okul”, adres yerine “Ev” yaz.</p>
+    <div class="acts"><button type="button" id="print" class="solid">Kartları yazdır</button></div>
+    <div id="cards"></div></section>
+
+  <section aria-labelledby="h-fam"><h2 id="h-fam">Ailen</h2><p class="soft">En fazla 8 kişi. Güvendiğin bir komşu ya da akraba da yazılabilir. Takma ad kullanabilirsin.</p><div id="people"></div><button type="button" id="add-person">Kişi ekle</button></section>
+  <section aria-labelledby="h-pl"><h2 id="h-pl">Yerler</h2><p class="soft">Harita uygulamasında yere uzun basınca çıkan koordinatı (41.0151, 28.9795 gibi) yapıştırırsan yerler birbirine göre doğru uzaklığa oturur. Koordinatlar da bu cihazda kalır.</p><div id="places"></div><button type="button" id="add-place">Yer ekle</button>
+    <div class="opts"><label class="ck"><input type="checkbox" id="gate"> Aileyi ikiye bölebilecek bir geçiş var (köprü, tünel, üst geçit)</label>
+      <label for="main">Ana buluşma noktası <select id="main"></select></label><label for="detour">Yol kuş uçuşundan ne kadar uzun? <select id="detour"><option value="1.2">1,2 kat, düz ızgara sokaklar</option><option value="1.4">1,4 kat, olağan şehir</option><option value="1.8">1,8 kat, enkaz ve kapalı sokaklar</option><option value="2.5">2,5 kat, çok kötü</option></select></label></div></section>
+
+  <section aria-labelledby="h-keep"><h2 id="h-keep">Planı sakla</h2><p class="soft">Plan yalnızca bu tarayıcıda durur. Tarayıcı verisi silinirse gider; dosya olarak da indir.</p>
+    <div class="acts"><button type="button" id="save">Dosya indir</button><button type="button" id="load">Dosyadan aç</button><input type="file" id="file" accept=".json,application/json" class="hid" tabindex="-1" aria-label="Plan dosyası"><button type="button" class="undo" disabled>Geri al</button><button type="button" id="demo">Örnek aileye dön</button></div></section>
+
+  <section class="limit" aria-labelledby="h-lim"><h2 id="h-lim">Bu plan neyi bilmez?</h2>
+    <ul class="plain">
+      <li>Hangi binanın yıkılacağını, hangi yolun kapanacağını bilmez. Süreler tahmindir; gerçekte daha uzun sürebilir.</li>
+      <li>Bu araç afet uyarısı ya da kurtarma aracı değildir. Can tehlikesinde 112'yi ara, yetkililerin söylediği bu plandan önce gelir.</li>
+      <li>Buluşma noktasını resmî toplanma alanlarından seç: e-Devlet'te “<a href="https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama" rel="noreferrer">Afet ve Acil Durum Toplanma Alanı Sorgulama</a>”.</li>
+      <li>Yürüyüş hesabının nedeni: AFAD ilk 6 saatte araca binmemeyi, arama yerine SMS ve internet mesajı kullanmayı öneriyor. (<a href="https://www.trthaber.com/haber/turkiye/afad-deprem-sonrasi-yapilmasi-gerekenleri-paylasti-560920.html" rel="noreferrer">AFAD, TRT Haber</a>)</li>
+      <li>Okul, çocuğu yalnızca acil durum irtibat formunda adı yazan kişiye, kimlikle teslim eder. Kartta adı geçen yedekleri forma yazdır. (<a href="https://www.ipkb.gov.tr/wp-content/uploads/2023/03/EGITIM-KURUMLARI-ICIN-AFET-ACIL-DURUM-YONETIMI-PLANLAMA-REHBERI.pdf" rel="noreferrer">İPKB eğitim kurumları rehberi</a>)</li>
+    </ul></section>
+</main>
+<footer><div class="in"><p>© 2026 Sayha Kılıç. Tüm hakları saklıdır. Sayfayı kullanmak serbesttir. <a href="https://github.com/sayhakilic61/nerede-bulusuruz">Kaynak ve lisans</a></p></div></footer>
+<p id="msg" role="status"></p>
+<script src="src/engine.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
